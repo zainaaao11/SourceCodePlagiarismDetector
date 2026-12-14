@@ -1,0 +1,316 @@
+/* ==========================================================================
+   Plagiarism Detector – JavaFX stylesheet (drop-in replacement)
+   Idea: a calm, quiet light workspace, with two "instrument" surfaces that
+   carry the personality: the night-sky similarity graph and the dark code
+   panes. Every selector from the previous file is kept.
+   ========================================================================== */
+
+.root {
+    /* palette */
+    -ink: #1b1f3b;
+    -muted: #5a6380;
+    -line: #dde1f0;
+    -canvas: #eef0f9;
+    -violet: #6552e8;
+    -violet-deep: #5340d6;
+    -violet-wash: #ece8ff;
+    -aqua: #22d3ee;
+    -amber: #fbbf24;
+    -night: #0f1128;
+    -code: #12152b;
+
+    -fx-font-family: "Segoe UI Variable", "Segoe UI", "System";
+    -fx-font-size: 13px;
+    -fx-accent: -violet;
+    -fx-focus-color: #7f6ff2;
+    -fx-faint-focus-color: #7f6ff222;
+    -fx-selection-bar: -violet-wash;
+}
+
+.workspace { -fx-background-color: linear-gradient(to bottom right, #f3f4fc, #e9ecf8); }
+.label { -fx-text-fill: -ink; }
+.muted { -fx-text-fill: -muted; }
+.status-error { -fx-text-fill: #b3173f; -fx-font-weight: bold; }
+
+.content { -fx-padding: 24 26 17 26; }
+.page-title { -fx-font-size: 30px; -fx-font-weight: bold; -fx-text-fill: #14173a; }
+
+/* ---------- sidebar ---------- */
+.sidebar {
+    -fx-padding: 29 20 20 20;
+    -fx-background-color:
+            radial-gradient(center 0% 0%, radius 85%, #5b45e040, #00000000),
+            linear-gradient(to bottom, #1b1d3d, #11132a);
+    -fx-border-color: #2a2d57;
+    -fx-border-width: 0 1 0 0;
+}
+.sidebar-title { -fx-font-size: 23px; -fx-font-weight: bold; -fx-text-fill: #ffffff; }
+.sidebar-label { -fx-font-weight: bold; -fx-text-fill: #f2f0ff; -fx-padding: 9 0 0 0; }
+.sidebar-muted { -fx-text-fill: #b9bddb; }
+.sidebar .button.secondary {
+    -fx-background-color: #ffffff12;
+    -fx-border-color: #ffffff2b;
+    -fx-text-fill: #f5f4fe;
+}
+.sidebar .button.secondary:hover { -fx-background-color: #ffffff22; -fx-border-color: #ffffff4d; }
+.sidebar .button.primary { -fx-padding: 11 14; }
+.sidebar .label { -fx-text-fill: #e9e8fb; }
+
+.connection {
+    -fx-background-color: #16382f;
+    -fx-border-color: #2f7a62;
+    -fx-background-radius: 20;
+    -fx-border-radius: 20;
+    -fx-padding: 5 12;
+    -fx-text-fill: #8ff0c8;
+    -fx-font-weight: bold;
+}
+.connection-error { -fx-background-color: #45213b; -fx-border-color: #8e3d62; -fx-text-fill: #ffb8cb; }
+
+/* ---------- buttons ---------- */
+.button {
+    -fx-font-weight: bold;
+    -fx-background-radius: 8;
+    -fx-border-radius: 8;
+    -fx-border-width: 1;
+    -fx-padding: 7 13;
+    -fx-cursor: hand;
+}
+.button.secondary {
+    -fx-background-color: #ffffff;
+    -fx-border-color: -line;
+    -fx-text-fill: #34336a;
+}
+.button.secondary:hover { -fx-background-color: #f4f1ff; -fx-border-color: #b9aef2; }
+.button.secondary:pressed { -fx-background-color: -violet-wash; }
+.button.primary {
+    -fx-background-color: linear-gradient(to bottom, #7461f2, -violet-deep);
+    -fx-border-color: #8f80f7;
+    -fx-text-fill: white;
+    -fx-effect: dropshadow(gaussian, #6552e866, 14, 0.15, 0, 4);
+}
+.button.primary:hover { -fx-background-color: linear-gradient(to bottom, #8372f7, #6552e8); }
+.button.primary:pressed { -fx-background-color: -violet-deep; -fx-effect: none; }
+.button:focused, .sidebar .button:focused { -fx-border-color: #b4a8ff; }
+.button:disabled { -fx-opacity: 0.5; -fx-cursor: default; -fx-effect: none; }
+
+/* ---------- inputs ---------- */
+.combo-box, .spinner {
+    -fx-background-color: -line, #ffffff;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 8, 7;
+    -fx-pref-height: 34;
+}
+.combo-box:focused, .spinner:focused, .spinner:contains-focus { -fx-background-color: #8f80f7, #ffffff; }
+.combo-box:disabled, .spinner:disabled { -fx-opacity: 0.55; }
+.combo-box .list-cell { -fx-text-fill: #252749; -fx-padding: 5 9; }
+.combo-box .arrow { -fx-background-color: #54499a; }
+.combo-box-popup > .list-view {
+    -fx-background-radius: 8;
+    -fx-border-radius: 8;
+    -fx-border-color: -line;
+    -fx-effect: dropshadow(gaussian, #1b1f3b33, 18, 0.1, 0, 6);
+}
+.combo-box-popup > .list-view .list-cell:filled:hover,
+.combo-box-popup > .list-view .list-cell:filled:selected {
+    -fx-background-color: -violet-wash;
+    -fx-text-fill: #2e2463;
+}
+.spinner .text-field { -fx-background-color: transparent; -fx-text-fill: #252749; -fx-padding: 5 8; }
+.spinner .increment-arrow-button, .spinner .decrement-arrow-button {
+    -fx-background-color: #eceaf8;
+    -fx-background-insets: 1 1 0 0;
+}
+.spinner .increment-arrow-button:hover, .spinner .decrement-arrow-button:hover { -fx-background-color: #ddd8f6; }
+.spinner .increment-arrow-button { -fx-background-radius: 0 7 0 0; }
+.spinner .decrement-arrow-button { -fx-background-radius: 0 0 7 0; -fx-background-insets: 0 1 1 0; }
+.spinner .increment-arrow, .spinner .decrement-arrow { -fx-background-color: #54499a; }
+
+.text-field:focused { -fx-highlight-fill: #cfc7ff; -fx-highlight-text-fill: -ink; }
+
+/* ---------- metric tiles: quiet, flat ---------- */
+.metric {
+    -fx-background-color: #ffffffcc;
+    -fx-border-color: -line;
+    -fx-background-radius: 12;
+    -fx-border-radius: 12;
+    -fx-padding: 12 16;
+}
+.metric-label { -fx-font-weight: bold; -fx-text-fill: -muted; }
+.metric-value { -fx-font-size: 26px; -fx-font-weight: bold; -fx-text-fill: #3b2d8c; }
+
+/* ---------- main card: the only soft shadow ---------- */
+.results-card {
+    -fx-background-color: #ffffff;
+    -fx-border-color: -line;
+    -fx-background-radius: 16;
+    -fx-border-radius: 16;
+    -fx-padding: 14;
+    -fx-effect: dropshadow(gaussian, #1b1f3b14, 24, 0, 0, 8);
+}
+.results-toolbar { -fx-padding: 0 0 10 0; }
+
+/* ---------- tabs: filled pill for the active one ---------- */
+.tab-pane > .tab-header-area { -fx-padding: 0 0 8 0; }
+.tab-pane > .tab-header-area > .tab-header-background { -fx-background-color: transparent; }
+.tab-pane .tab {
+    -fx-background-color: transparent;
+    -fx-background-radius: 18;
+    -fx-padding: 5 14;
+    -fx-background-insets: 0 4 0 0;
+}
+.tab-pane .tab:hover { -fx-background-color: #eceafa; }
+.tab-pane .tab:selected { -fx-background-color: linear-gradient(to bottom, #7461f2, -violet-deep); }
+.tab-pane .tab-label { -fx-text-fill: -muted; -fx-font-weight: bold; }
+.tab-pane .tab:selected .tab-label { -fx-text-fill: #ffffff; }
+.tab-pane:focused > .tab-header-area > .headers-region > .tab:selected .focus-indicator {
+    -fx-border-color: #c9c0ff;
+    -fx-border-radius: 18;
+}
+
+/* ---------- results table ---------- */
+.table-view {
+    -fx-background-color: #ffffff;
+    -fx-border-color: -line;
+    -fx-fixed-cell-size: 40;
+    -fx-table-cell-border-color: transparent;
+    -fx-background-radius: 10;
+    -fx-border-radius: 10;
+}
+.table-view .column-header-background,
+.table-view .column-header,
+.table-view .filler {
+    -fx-background-color: #f4f5fb;
+    -fx-size: 38;
+    -fx-border-color: transparent transparent -line transparent;
+}
+.table-view .column-header .label { -fx-text-fill: #485170; -fx-padding: 0 11; -fx-alignment: center-left; }
+.table-view .column-header .arrow { -fx-background-color: -violet; }
+.table-row-cell:filled { -fx-background-color: #ffffff; -fx-border-color: transparent transparent #f0f1f8 transparent; }
+.table-row-cell:filled:odd { -fx-background-color: #fafaff; }
+.table-row-cell:filled:hover { -fx-background-color: #f3f0ff; }
+.table-row-cell:filled:selected {
+    -fx-background-color: -violet, #ede9ff;
+    -fx-background-insets: 0, 0 0 0 4;
+}
+.table-row-cell:empty { -fx-background-color: white; -fx-border-color: transparent; }
+.table-row-cell:empty .table-cell { -fx-border-color: transparent; }
+.table-cell { -fx-alignment: center-left; -fx-text-fill: -ink; -fx-padding: 0 10; }
+.table-row-cell:filled:selected .table-cell { -fx-text-fill: #2a1f66; }
+
+/* similarity pill. Optional severity classes: add one next to "score" in Java */
+.score {
+    -fx-background-color: #eae4ff;
+    -fx-background-radius: 14;
+    -fx-text-fill: #4a3597;
+    -fx-font-weight: bold;
+    -fx-padding: 3 10;
+}
+.score.score-low  { -fx-background-color: #e0f5ea; -fx-text-fill: #146342; }
+.score.score-mid  { -fx-background-color: #fff0d2; -fx-text-fill: #854700; }
+.score.score-high { -fx-background-color: #ffe1e8; -fx-text-fill: #a1123a; }
+
+/* ---------- graph: night sky ---------- */
+.graph-content { -fx-padding: 4 0 0 0; }
+.graph-scroll {
+    -fx-background-color: -night;
+    -fx-background-radius: 12;
+    -fx-border-color: #262a5c;
+    -fx-border-radius: 12;
+}
+.graph-scroll > .viewport { -fx-background-color: transparent; }
+.graph {
+    -fx-background-color:
+            radial-gradient(center 50% 46%, radius 70%, #2a2f7a99, #00000000),
+            linear-gradient(to bottom, #141737, -night);
+    -fx-background-radius: 12;
+}
+.graph-node {
+    -fx-fill: #9a8cff;
+    -fx-stroke: #ffffffcc;
+    -fx-stroke-width: 2;
+    -fx-effect: dropshadow(gaussian, #9a8cffcc, 18, 0.35, 0, 0);
+}
+.graph-edge { -fx-stroke: #8f86f088; -fx-stroke-width: 2.5; -fx-stroke-line-cap: round; }
+.graph-hit { -fx-stroke: transparent; -fx-stroke-width: 16; }
+.edge { -fx-cursor: hand; }
+.edge:hover .graph-edge, .edge:focused .graph-edge {
+    -fx-stroke: -aqua;
+    -fx-stroke-width: 3.5;
+    -fx-effect: dropshadow(gaussian, #22d3eeaa, 10, 0.3, 0, 0);
+}
+.selected-edge .graph-edge {
+    -fx-stroke: -amber;
+    -fx-stroke-width: 3.5;
+    -fx-effect: dropshadow(gaussian, #fbbf24aa, 10, 0.3, 0, 0);
+}
+.graph-label {
+    -fx-background-color: #ffffff14;
+    -fx-border-color: #ffffff30;
+    -fx-background-radius: 8;
+    -fx-border-radius: 8;
+    -fx-padding: 3 8;
+    -fx-font-weight: bold;
+    -fx-text-fill: #edebff;
+}
+.graph-label .text, .graph-label.label { -fx-text-fill: #edebff; }
+.graph-score {
+    -fx-background-color: -amber;
+    -fx-background-radius: 10;
+    -fx-padding: 2 9;
+    -fx-font-weight: bold;
+    -fx-text-fill: #2b1d00;
+}
+.graph-score.label { -fx-text-fill: #2b1d00; }
+
+/* ---------- matching code: two instrument panes ---------- */
+.match-view { -fx-padding: 4 0 0 0; -fx-spacing: 8; }
+.match-view .split-pane { -fx-background-color: transparent; -fx-padding: 0; }
+.match-view .split-pane-divider { -fx-background-color: transparent; -fx-padding: 0 4; }
+.file-view {
+    -fx-padding: 10;
+    -fx-spacing: 8;
+    -fx-background-color: #f5f5fc;
+    -fx-border-color: -line;
+    -fx-background-radius: 12;
+    -fx-border-radius: 12;
+}
+.file-title { -fx-font-weight: bold; }
+.source-code {
+    -fx-background-color: -code;
+    -fx-background-radius: 8;
+    -fx-font-family: "Cascadia Mono", "Consolas";
+    -fx-font-size: 13px;
+    -fx-padding: 8 6;
+}
+.source-code .text { -fx-fill: #edecff; }
+.source-code .lineno { -fx-background-color: #1b1f3f; -fx-text-fill: #8f95c9; -fx-padding: 0 8 0 10; }
+.source-code .caret { -fx-stroke: #ffffff; }
+.source-code .match { -rtfx-background-color: #2b3f78; }
+.source-code .active-match { -rtfx-background-color: #7a5c12; }
+
+/* ---------- scrollbars: thin and round ---------- */
+.scroll-bar { -fx-background-color: transparent; -fx-padding: 2; }
+.scroll-bar > .track { -fx-background-color: transparent; }
+.scroll-bar > .thumb { -fx-background-color: #b7bbd6; -fx-background-radius: 6; }
+.scroll-bar > .thumb:hover { -fx-background-color: #8d93bd; }
+.scroll-bar > .increment-button, .scroll-bar > .decrement-button { -fx-padding: 0; -fx-background-color: transparent; }
+.scroll-bar > .increment-button > .increment-arrow,
+.scroll-bar > .decrement-button > .decrement-arrow { -fx-padding: 0; -fx-shape: ""; }
+.scroll-bar:vertical { -fx-pref-width: 12; }
+.scroll-bar:horizontal { -fx-pref-height: 12; }
+.source-code .scroll-bar > .thumb, .graph-scroll .scroll-bar > .thumb { -fx-background-color: #5a5f93; }
+.scroll-pane { -fx-background-insets: 0; -fx-padding: 0; }
+.scroll-pane > .corner { -fx-background-color: transparent; }
+
+/* ---------- tooltips and dialogs ---------- */
+.tooltip {
+    -fx-background-color: #1b1f3b;
+    -fx-text-fill: #f2f0ff;
+    -fx-background-radius: 8;
+    -fx-padding: 6 10;
+    -fx-font-size: 12px;
+}
+.dialog-pane { -fx-background-color: #ffffff; }
+.dialog-pane > .content.label { -fx-text-fill: -ink; }
+.dialog-pane .button-bar .button { -fx-min-width: 84; }

@@ -1,0 +1,39 @@
+@startuml
+title Analyze a saved assignment and review a pair
+skinparam monochrome true
+skinparam shadowing false
+autonumber
+actor Teacher
+participant FxWorkspace as UI
+participant AnalysisService as Service
+participant JdbcSubmissionDAO as Submissions
+participant JdbcAnalysisRunDAO as Runs
+participant FingerprintGenerator as Engine
+participant JdbcFingerprintDAO as Fingerprints
+participant JdbcComparisonResultDAO as Results
+participant FxMatchView as MatchView
+participant MatchLocator as Locator
+Teacher -> UI : Run analysis
+UI -> Service : analyze(assignment, k, w) in Task
+Service -> Runs : save RUNNING
+Service -> Submissions : findForAnalysis(assignment)
+loop for each stored file
+  Service -> Service : tokenize and normalize
+  Service -> Engine : generate(tokens)
+  Engine --> Service : selected hashes and positions
+end
+Service -> Service : compare eligible same-language fingerprint sets
+Service -> Fingerprints : saveBatch(run, fingerprints)
+Service -> Results : saveBatch(run, scores)
+Service -> Runs : updateStatus(COMPLETED)
+Service --> UI : completed run
+UI -> Service : getResults(run, 0)
+Service -> Results : findByRun(run)
+Results --> Service : ranked pairs
+Service --> UI : ranked pairs
+Teacher -> UI : select pair and open matching code
+UI -> MatchView : showPair(run, pair, names)
+MatchView -> Locator : locate(files, run, shared positions)
+Locator --> MatchView : verified source ranges
+MatchView --> Teacher : highlighted original source
+@enduml

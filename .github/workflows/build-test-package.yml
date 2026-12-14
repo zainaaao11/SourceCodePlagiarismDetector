@@ -1,0 +1,92 @@
+name: Build, test, and package
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Build and test with MySQL
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+      - name: Build
+        run: mvn -B -ntp -DskipTests compile
+      - name: Unit and detector integration tests
+        run: mvn -B -ntp -Dtest='**/UnitTests/**,DetectionPipelineIntegrationTest,ForceDirectedLayoutTest' test
+      - name: JDBC integration tests in Testcontainers
+        run: mvn -B -ntp -Dplagiarism.requireDocker=true -Dtest='**/persistence/IntegrationTest/**,ImportServiceIntegrationTest' test
+      - name: Detection quality gate
+        run: mvn -B -ntp -Dplagiarism.requireDocker=true -Dtest=DetectionQualityTest test
+      - name: Package Maven artifact
+        run: mvn -B -ntp -DskipTests package
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: test-reports
+          path: target/surefire-reports/
+
+  package-windows:
+    name: Package Windows installer
+    needs: verify
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: windows-2025
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+      - name: Detect or install WiX
+        shell: pwsh
+        run: |
+          $wix = Join-Path ${env:ProgramFiles(x86)} 'WiX Toolset v3.14\bin'
+          if (-not (Get-Command candle.exe -ErrorAction SilentlyContinue) -and -not (Test-Path "$wix\candle.exe")) {
+            choco install wixtoolset --version=3.14.1 -y --no-progress
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+          if (Test-Path "$wix\candle.exe") { $wix | Add-Content $env:GITHUB_PATH }
+      - name: Collect the app and Windows runtime libraries
+        shell: pwsh
+        run: ./scripts/package-windows.ps1
+      - name: Publish Windows build artifact
+        uses: actions/upload-artifact@v6
+        with:
+          name: plagiarism-detector-windows
+          path: target/release/
+          if-no-files-found: error
+
+  deploy:
+    name: Publish latest prerelease
+    needs: package-windows
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v6
+        with:
+          name: plagiarism-detector-windows
+          path: target/release/
+      - name: Update the rolling prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/publish-latest.sh

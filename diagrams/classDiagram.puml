@@ -1,0 +1,130 @@
+@startuml
+title Source Code Plagiarism Detector - Implemented Classes
+left to right direction
+skinparam monochrome true
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam defaultFontSize 14
+hide empty members
+hide circle
+
+package "JavaFX presentation" {
+  class PlagiarismApp
+  class "PlagiarismApp.FxApplication" as FxApplication
+  class FxWorkspace
+  class FxAssignmentDialog
+  class FxImportDialog
+  class FxMatchView
+  class FxSimilarityGraph
+  class ForceDirectedLayout
+}
+
+package "Application services" {
+  class ImportService {
+    +prepareImport(input : Path) : List<ImportEntry>
+    +importReviewed(entries, decisions, assignment)
+  }
+  class AnalysisService {
+    +analyze(assignment : Assignment, k : int, w : int) : AnalysisRun
+    +getResults(run : AnalysisRun, threshold : double) : List<ComparisonResult>
+  }
+  class ReportService {
+    +exportPdf(run, results, destination)
+  }
+}
+
+package "Detection engine" {
+  interface Tokenizer {
+    +tokenize(source : String) : List<Token>
+  }
+  class JavaTokenizer
+  class PythonTokenizer
+  class JavaLexer <<ANTLR>>
+  class Python3Lexer <<ANTLR>>
+  class Python3LexerBase
+  class Token <<record>>
+  class Normalizer
+  class FingerprintGenerator
+  class TokenEncoder
+  class KGramGenerator
+  class KGram <<record>>
+  class KGramHash <<record>>
+  class RollingHash
+  class Winnowing
+  class JaccardSimilarity
+  class MatchLocator
+  class MatchBlock <<record>>
+}
+
+package "Persistence" {
+  interface ImportTransaction
+  interface StudentDAO
+  interface SubmissionDAO
+  interface AnalysisRunDAO
+  interface FingerprintDAO
+  interface ComparisonResultDAO
+  class JdbcImportTransaction
+  class JdbcStudentDAO
+  class JdbcSubmissionDAO
+  class JdbcAnalysisRunDAO
+  class JdbcFingerprintDAO
+  class JdbcComparisonResultDAO
+  class JdbcWorkspaceDAO
+  class DatabaseConnection
+}
+
+PlagiarismApp --> FxApplication : launches
+FxApplication --> FxWorkspace : creates
+FxWorkspace --> FxAssignmentDialog
+FxWorkspace --> FxImportDialog
+FxWorkspace --> FxMatchView
+FxWorkspace --> FxSimilarityGraph
+FxSimilarityGraph ..> ForceDirectedLayout
+FxWorkspace ..> ImportService
+FxWorkspace ..> AnalysisService
+FxWorkspace ..> ReportService
+FxWorkspace ..> JdbcWorkspaceDAO
+FxAssignmentDialog ..> JdbcWorkspaceDAO
+FxImportDialog ..> ImportService : ImportEntry
+FxMatchView ..> JdbcWorkspaceDAO
+FxMatchView ..> MatchLocator
+
+ImportService ..> ImportTransaction
+ImportService ..> StudentDAO
+ImportService ..> SubmissionDAO
+AnalysisService ..> SubmissionDAO
+AnalysisService ..> AnalysisRunDAO
+AnalysisService ..> FingerprintDAO
+AnalysisService ..> ComparisonResultDAO
+AnalysisService ..> Normalizer
+AnalysisService ..> Tokenizer
+AnalysisService ..> FingerprintGenerator
+AnalysisService ..> JaccardSimilarity
+Tokenizer <|.. JavaTokenizer
+Tokenizer <|.. PythonTokenizer
+Tokenizer ..> Token
+JavaTokenizer ..> JavaLexer
+PythonTokenizer ..> Python3Lexer
+Python3LexerBase <|-- Python3Lexer
+FingerprintGenerator --> TokenEncoder
+FingerprintGenerator --> KGramGenerator
+FingerprintGenerator --> RollingHash
+FingerprintGenerator --> Winnowing
+KGramGenerator ..> KGram
+RollingHash ..> KGramHash
+KGramHash --> KGram
+MatchLocator ..> Tokenizer
+MatchLocator ..> Normalizer
+MatchLocator ..> MatchBlock
+JdbcImportTransaction ..|> ImportTransaction
+JdbcStudentDAO ..|> StudentDAO
+JdbcSubmissionDAO ..|> SubmissionDAO
+JdbcAnalysisRunDAO ..|> AnalysisRunDAO
+JdbcFingerprintDAO ..|> FingerprintDAO
+JdbcComparisonResultDAO ..|> ComparisonResultDAO
+JdbcImportTransaction ..> JdbcStudentDAO
+JdbcImportTransaction ..> JdbcSubmissionDAO
+JdbcImportTransaction ..> DatabaseConnection
+JdbcWorkspaceDAO ..> DatabaseConnection
+@enduml

@@ -1,0 +1,32 @@
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: plagiarism_detector
+      MYSQL_USER: plagiarism_app
+      MYSQL_PASSWORD: ${PLAGIARISM_DB_PASSWORD:?Set PLAGIARISM_DB_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${PLAGIARISM_DB_ROOT_PASSWORD:?Set PLAGIARISM_DB_ROOT_PASSWORD}
+    ports:
+      - "127.0.0.1:${PLAGIARISM_DB_PORT:-3307}:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - type: bind
+        source: ./database/migrations
+        target: /docker-entrypoint-initdb.d
+        read_only: true
+        bind:
+          create_host_path: false
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          MYSQL_PWD="$$MYSQL_PASSWORD" mysql --protocol=TCP --host=127.0.0.1
+          --user="$$MYSQL_USER" --database="$$MYSQL_DATABASE"
+          --execute="SELECT 1 FROM comparison_result LIMIT 0"
+      interval: 5s
+      timeout: 4s
+      retries: 20
+      start_period: 15s
+
+volumes:
+  mysql-data:

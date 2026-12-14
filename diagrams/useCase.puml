@@ -1,0 +1,32 @@
+@startuml
+title Teacher use cases
+left to right direction
+skinparam monochrome true
+skinparam shadowing false
+actor Teacher
+rectangle "Source Code Plagiarism Detector" {
+  usecase "UC-01\nCreate or select course\nand assignment" as Assign
+  usecase "UC-02\nImport folder or ZIP" as Import
+  usecase "Review and confirm\nstudent identities" as Verify
+  usecase "UC-03\nRun analysis with k and w" as Analyze
+  usecase "UC-04\nFilter and inspect pairs" as Review
+  usecase "UC-05\nView similarity graph" as Graph
+  usecase "UC-06\nExport filtered PDF" as Export
+}
+Teacher --> Assign
+Teacher --> Import
+Teacher --> Analyze
+Teacher --> Review
+Teacher --> Graph
+Teacher --> Export
+Import ..> Verify : <<include>>
+note right of Analyze
+  Current and earlier offerings of the
+  same course and assignment title.
+  Eligible submissions share a language.
+end note
+note right of Review
+  Opens verified passages in two
+  side-by-side source files.
+end note
+@enduml

@@ -1,0 +1,72 @@
+@startuml
+title MySQL data model and Java domain records
+left to right direction
+skinparam monochrome true
+skinparam shadowing false
+hide circle
+entity "course\nJdbcWorkspaceDAO.CourseChoice" as Course {
+  * id : BIGINT
+  --
+  name : VARCHAR
+}
+entity "assignment\nAssignment" as Assignment {
+  * id : BIGINT
+  --
+  course_id : BIGINT
+  title : VARCHAR
+  academic_year : VARCHAR
+}
+entity "student\nStudent" as Student {
+  * id : BIGINT
+  --
+  first_name : VARCHAR
+  last_name : VARCHAR
+}
+entity "submission\nSubmission" as Submission {
+  * id : BIGINT
+  --
+  assignment_id : BIGINT
+  student_id : BIGINT
+  language : ENUM
+}
+entity "source_file\nSourceFile" as SourceFile {
+  * id : BIGINT
+  --
+  submission_id : BIGINT
+  relative_path : VARCHAR
+  content : LONGTEXT
+}
+entity "analysis_run\nAnalysisRun" as Run {
+  * id : BIGINT
+  --
+  assignment_id : BIGINT
+  k, w : INT
+  algorithm_version : VARCHAR
+  created_at : DATETIME
+  status : ENUM
+}
+entity "fingerprint\nFingerprint" as Fingerprint {
+  * id : BIGINT
+  --
+  run_id, submission_id, source_file_id : BIGINT
+  hash : BIGINT
+  token_position : INT
+}
+entity "comparison_result\nComparisonResult" as Result {
+  * id : BIGINT
+  --
+  run_id : BIGINT
+  submission_a_id, submission_b_id : BIGINT
+  similarity : DOUBLE
+}
+Course ||--o{ Assignment
+Assignment ||--o{ Submission
+Student ||--o{ Submission
+Submission ||--|{ SourceFile
+Assignment ||--o{ Run
+Run ||--o{ Fingerprint
+Run ||--o{ Result
+SourceFile ||--o{ Fingerprint
+Submission ||--o{ Fingerprint
+Submission ||--o{ Result : as first or second
+@enduml
